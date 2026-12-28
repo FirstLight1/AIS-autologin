@@ -1,47 +1,34 @@
-# AiS Auto-Login Extension
+# AiS Auto-Login
 
-A secure Chrome extension that auto-fills and submits the login form on STU Bratislava portals (`idp.stuba.sk` and `is.stuba.sk/auth/`), with AES-256 encrypted credential storage.
+Fill and submit the STU Bratislava sign-in form from a browser profile you control. Use the popup to save credentials or pause automatic sign-in.
 
-If you like this extension you can support me here: https://ko-fi.com/firstlight
+[Chrome setup](#installation) · [Firefox setup](#installation) · [Privacy](docs/privacy-policy.md) · [Source](content.js)
 
-## Features
-- AES-GCM encryption for stored passwords
-- Automatic login on `idp.stuba.sk` and `is.stuba.sk/auth/`
-- Toggle on/off from the popup
-- Open source and privacy-focused — no telemetry, no external requests
+![AiS popup with username, password and automatic sign-in toggle](docs/images/popup.png)
 
 ## Installation
-1. Download this repository (or clone it).
-2. Open `chrome://extensions/` and enable **Developer mode**.
-3. Click **Load unpacked** and select the project folder.
-4. Open the extension popup, enter your AiS username and password, and click **Save Credentials**.
-5. Visit `is.stuba.sk/auth/` — the extension will fill in the form and submit it.
 
-## How it works
-- `content.js` runs on the matched STU login pages, locates the username/password fields and submit button, decrypts the saved password, and submits the form.
-- `popup.js` handles credential entry, encryption, and the on/off toggle.
-- `background.js` initializes the extension state (auto-login enabled by default).
+| Browser | Load a development copy |
+| --- | --- |
+| Chrome | In a separate copy of the folder, copy `manifest.chrome.json` over `manifest.json`. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select that copy. |
+| Firefox 142+ | The root `manifest.json` includes Gecko settings. On `about:debugging#/runtime/this-firefox` choose **Load Temporary Add-on** and select that file. Reload after restarting Firefox. |
 
-## Security
-- Uses the Web Crypto API (`AES-GCM` + `PBKDF2`, 100,000 iterations, SHA-256).
-- A random 32-byte token, 16-byte salt, and 12-byte IV are generated locally on first save and stored in `chrome.storage.local`.
-- Credentials never leave your browser — no server, no analytics, no tracking.
+1. Open the extension popup in your own browser profile. Enter your AiS username and password and choose **Save credentials**.
+2. Enable automatic sign-in and visit [the STU sign-in page](https://is.stuba.sk/auth/). Check the address before entering any credentials. Complete any additional verification the site requires.
+3. To pause, switch off auto-login. To replace the saved login, save a new pair. To remove the extension's local data, uninstall it from the browser’s extensions manager. Disabling alone retains the saved values.
 
-## Permissions
-- `storage` — to persist encrypted credentials and settings locally.
-- `activeTab` — to reload the active tab when toggling auto-login.
-- Host access limited to `*://idp.stuba.sk/*` and `*://is.stuba.sk/auth/`.
+## Permissions and limits
 
-## Development
-1. Clone the repository.
-2. Load the unpacked extension at `chrome://extensions/`.
-3. Test on `https://is.stuba.sk/auth/` or `https://idp.stuba.sk/`.
+| Permission | Reason |
+| --- | --- |
+| `storage` | Keep the username, encrypted password and toggle in the local browser profile. |
+| `activeTab` | Refresh the active page after a toggle change. |
+| Site access | Run the form handler on matching pages at `idp.stuba.sk` and `is.stuba.sk/auth/*`. |
 
-## Roadmap
-- Firefox compatibility (port `chrome.*` calls to the WebExtensions `browser.*` API).
+The [popup](popup.js) encrypts the password using Web Crypto. The username and supporting data remain in the same profile so the [page script](content.js) can fill the form automatically. Anyone who controls that profile may be able to sign in. Avoid shared or untrusted profiles. Changing a password on the site does not update the stored copy.
 
-## License
-MIT License — see `docs/LICESE.md`.
+## Development checks
 
-## Contributing
-Pull requests welcome!
+Load a temporary profile. Confirm the empty popup displays correctly, the switch survives closing the popup and the disabled state leaves the form alone. Use a test account for sign-in and redact screenshots before reporting an issue.
+
+[MIT license](LICENSE) · [Support the project](https://ko-fi.com/firstlight)
