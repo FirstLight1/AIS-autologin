@@ -1,0 +1,22 @@
+name: Syntax checks
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Check JavaScript syntax
+        run: |
+          node --check popup.js
+          node --check content.js
+          node --check background.js
+          node -e "for (const f of require('fs').readdirSync('.').filter(p => /^manifest.*\.json$/.test(p))) JSON.parse(require('fs').readFileSync(f, 'utf8'))"
